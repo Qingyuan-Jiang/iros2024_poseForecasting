@@ -1,46 +1,55 @@
-# How to Run
-Map-Aware Human Pose Prediction for Robot Follow-Ahead
+# humanPosePrediction
 
-To run the minimum code, clone the repository and go into the repository directory:
+This repo contains the code for the Human Pose Forecast
+paper [overleaf link](https://www.overleaf.com/project/64d1dffe8706a4c0d7ebac1c).
 
-```
-cd iros2024_poseForecasting
-```
+More documentation
+slide: [link](https://docs.google.com/presentation/d/1XTxL-u39fu0WNJi36Z74OqHeSe1lcrcDUB2tuuaOjb0/edit?pli=1#slide=id.g256736044eb_1_24)
 
-Install the requirements by running:
+## Setup
 
-```
-pip install -r requirements.txt
-```
+Once you have cloned the repo, download the data
+from [here](https://drive.google.com/drive/folders/1ped6jvGrmi7C5Ywc3P7ujWdHYs1AxML9) and place it in the `data` folder.
+To start with, choose FPS-5 version and select any one of the folders. It is recommended to
+use `2020-06-09-17-14-03.zip` to start with.
 
-Then, download pre-processed dataset for GTA-IM and Real-IM and put them under folders in data/ directory (please follow the instructions in the Dataset section below). Next, download the model weights [real_Path_GRU](https://drive.google.com/drive/folders/1Yi0MfLp8jZs7W50jKT-a8n_wZBVuol9l?usp=sharing) and [gta_Path_GRU](https://drive.google.com/drive/folders/1Yi0MfLp8jZs7W50jKT-a8n_wZBVuol9l?usp=sharing) under results/real_Path_GRU/models and results/gta_Path_GRU/models directories, respectively.
+### Preprocess
 
-You can run evaluation code on Real-IM dataset by:
+Run `python process_gta_dataset.py` to preprocess the data. This will create a folder `pf_preprocessed` inside
+the `data` folder.
 
-```
-python eval.py --cfg real_Path_GRU --epoch 3600
-```
-
-Similarly, to run on GTA-IM dataset:
+The data folder should look like this:
 
 ```
-python eval.py --cfg gta_Path_GRU --epoch 1200
+humanPosePrediction
+├── data
+│   ├── GTA-IM-Dataset
+│   │   ├── 2020-06-03-13-31-46
+│   │   │   ├── 0000.jpg
+│   ├── pf_preprocessed
+│   │   ├── 2020-06-03-13-31-46_r001_sf0.npz
+├── datasets
+├── results
 ```
 
-To train the network, you can run the training script.
+## Training
 
-```
-python train.py --cfg gta_Path_GRU --epoch 1200 --train_poseet --train_pathnet
-```
+Simply run `python train.py` to start training.
 
-# Dataset
+### Training with more networks.
 
-To get permission to use datasets in the links, you will need to comply with a procedure. 
+1. To add more models, add scripts in the `models` folder. Either create a new file or add to any exists scripts. Then,
+   add the model name to the `models/motion_pred.py` file in the `get_model` function.
 
-### For GTA-IM Dataset
+2. Meanwhile, add the configuration file in the `cfg` folder. All dataset and model related hyper-params are saved in
+   the config file. Remember to correctly name the model in the `model_name` field.
 
-Please follow the link to [their repository](https://github.com/ZheC/GTA-IM-Dataset) and navigate under 'Requesting Dataset' and request their dataset. Then, after getting a response from them, please forward it to us so that we can provide you a subset of pre-processed dataset for testing and demonstration.
+3. Run `python train.py --cfg <config_file_name>` to start training.
 
-### For Real-IM Dataset
+## Evaluation
 
-We provide a subset of the pre-processed version of the dataset in this [link](https://drive.google.com/drive/folders/1jyxGQxHXxyNPKGvHbZcZ0bTUme2Bk3dV?usp=sharing). We will publish the full version our dataset in the future.
+Run `python eval.py` to visualize the results.
+
+## Reference.
+
+This repo take reference from the Mao et al. open source code [link](https://github.com/wei-mao-2019/ContAwareMotionPred)

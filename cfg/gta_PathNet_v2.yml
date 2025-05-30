@@ -1,0 +1,48 @@
+# action to dec
+dataset: GTA
+model_name: PathNet_v2
+model_specs:
+  n_feats_mlp: 8192
+  n_feats_unet: 32
+
+dataset_specs:
+  n_hist: 15
+  n_pred: 15
+  n_joints: 21
+  data_file: ./data/pf_preprocessed/
+  random_rot: true
+  max_dist_from_human: 2.5
+  num_scene_points: 20000
+  step: 1
+  sigma: 0.2
+
+  root_idx: 14
+  left_hip_idx: 15
+  right_hip_idx: 18
+
+  # Environment information as input.
+  use_raw_obs: false
+  use_env_pcd: true
+  use_map: true
+  use_traj_map: true
+  map_size: 40
+  z_min: -1.0
+  z_max: 0.5
+
+loss:
+  use_pose: false
+  use_traj: true
+  use_final_pos: false
+  use_traj_map: false
+
+  weight_pose: 1
+  weight_traj: 1
+  weight_final_pos: 1
+  weight_traj_map: 0.05
+
+lr: 0.1
+batch_size: 2
+start_epoch: 0
+num_epoch: 100
+num_epoch_fix: 1
+save_freq: 20

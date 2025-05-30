@@ -1,14 +1,19 @@
 import os
 from copy import deepcopy
 
+import matplotlib.pyplot as plt
 import numpy as np
+import open3d as o3d
 import torch
 import yaml
 from torch.utils.data import Dataset, DataLoader
 from tqdm import tqdm
 
 from utils.gta_utils import crop_pcd_np
+from utils.gta_utils import pcd2occmap
+from utils.pcd_utils import draw_frame
 from utils.pcd_utils import np2pcd_xyzrgb
+from utils.vis_utils import vis_skeleton_pcd
 
 
 class DatasetGTA(Dataset):
@@ -131,21 +136,42 @@ class DatasetGTA(Dataset):
 
         # # Visualize the predicted poses with the environment point cloud.
         # # Comment out for testing.
-        # from utils.vis_utils import vis_skeleton_pcd
-        # from utils.pcd_utils import draw_frame
-        # import open3d as o3d
         # line_set_hist = vis_skeleton_pcd(self.n_hist, self.n_joints, pose_hist.numpy(), color='r', dataset='GTA')
         # line_set_label = vis_skeleton_pcd(self.n_pred, self.n_joints, pose_label.numpy(), color='b', dataset='GTA')
         # points_full_np, colors_full_np = self.points[sub], self.colors[sub]
-        # o3d.visualization.draw_geometries([line_set_hist, draw_frame()])
-        # o3d.visualization.draw_geometries([line_set_hist, line_set_label, draw_frame()])
+        # pcd_w = np2pcd_xyzrgb(np.hstack((points_full_np, colors_full_np)))
+        # pcd_a = deepcopy(pcd_w).transform(np.linalg.inv(pose_a_mat))
+        # # o3d.visualization.draw_geometries([pcd_a, draw_frame()])
+        # #
+        # d = self.max_dist_from_human
+        # z_min, z_floor, z_max = -1.0, -0.3, 0.5
+        # voxel_size = d / 40
+        # floor_bbox = o3d.geometry.AxisAlignedBoundingBox(min_bound=[-d, -d, z_min], max_bound=[d, d, z_floor])
+        # env_bbox = o3d.geometry.AxisAlignedBoundingBox(min_bound=[-d, -d, z_floor], max_bound=[d, d, z_max])
+        # floor_pcd = deepcopy(pcd_a).crop(floor_bbox).voxel_down_sample(voxel_size=voxel_size)
+        # env_pcd = deepcopy(pcd_a).crop(env_bbox).voxel_down_sample(voxel_size=voxel_size)
+        # # o3d.visualization.draw_geometries(line_set_hist + line_set_label + [draw_frame(), floor_pcd + env_pcd])
+        # o3d.visualization.draw_geometries([floor_pcd, draw_frame()])
+        # o3d.visualization.draw_geometries([env_pcd, draw_frame()])
+        # #
+        # map_size = 40
+        # floor_map2d = pcd2occmap(floor_pcd, [-d, -d, z_min], [d, d, z_floor], voxel_size, map_size)
+        # env_map2d = pcd2occmap(env_pcd, [-d, -d, z_floor], [d, d, z_max], voxel_size, map_size)
+        # occ_map2d = np.ones((map_size, map_size)) * -1
+        # occ_map2d[floor_map2d > 0] = 0
+        # occ_map2d[env_map2d > 0] = 1
+        # plt.imshow(floor_map2d, cmap='gray', vmin=-1, vmax=1)
+        # plt.show()
 
         if self.use_map:
             env_info['map'] = torch.from_numpy(self.occ_map[sub][fidx])
 
             # # Plot the occupancy map. Comment out for testing.
-            # import matplotlib.pyplot as plt
-            # plt.imshow(self.occ_map[sub][fidx].squeeze())
+            # d = self.max_dist_from_human
+            # fig, ax = plt.subplots(1, 1)
+            # ax.plot(pose_hist[:, self.root_idx, 0], pose_hist[:, self.root_idx, 1], 'r')
+            # ax.plot(pose_label[:, self.root_idx, 0], pose_label[:, self.root_idx, 1], 'b')
+            # ax.imshow(self.occ_map[sub][fidx].squeeze(), cmap='gray', vmin=-1, vmax=1, alpha=0.5, extent=[-d, d, -d, d])
             # plt.show()
 
         if self.use_traj_map:
@@ -255,9 +281,17 @@ class DatasetGTA(Dataset):
 
 
 if __name__ == '__main__':
-    cfg_name = '../cfg/%s.yml' % 'real_Path_GRU'
+    import matplotlib
+
+    matplotlib.use('TkAgg')
+
+    # Set random seed.
+    seed = 4
+    torch.manual_seed(seed)
+
+    cfg_name = '../cfg/%s.yml' % 'gta_Path_GRU'
     cfg = yaml.safe_load(open(cfg_name, 'r'))
 
     dataset = DatasetGTA('train', cfg)
-    dataloader = DataLoader(dataset, batch_size=8, shuffle=True, num_workers=0)
+    dataloader = DataLoader(dataset, batch_size=1, shuffle=True, num_workers=0)
     _ = next(iter(dataloader))

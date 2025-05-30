@@ -194,16 +194,16 @@ if __name__ == '__main__':
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cfg', default='gta_path_GRU')
+    parser.add_argument('--cfg', default='gta_baseline_DCT')
     parser.add_argument('--mode', default='train')
     parser.add_argument('--test', action='store_true', default=False)
     parser.add_argument('--train_pathnet', action='store_true', default=False)
     parser.add_argument('--train_posenet', action='store_true', default=False)
     parser.add_argument('--start_epoch', default=0, type=int, help='manual epoch number (useful on restarts)')
-    parser.add_argument('--epoch', default=1200, type=int, help='number of total epochs to run')
-    parser.add_argument('--batch_size', default=32, type=int, help='batch size')
+    parser.add_argument('--epoch', default=1000, type=int, help='number of total epochs to run')
+    parser.add_argument('--batch_size', default=8, type=int, help='batch size')
     parser.add_argument('--lr', default=0.0, type=float, help='initial learning rate')
-    parser.add_argument('--exp', default='exp_00', type=str, help='experiment name')
+    parser.add_argument('--exp', default='1104', type=str, help='experiment name')
 
     args = parser.parse_args()
 

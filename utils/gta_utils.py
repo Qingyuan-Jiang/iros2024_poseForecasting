@@ -587,15 +587,15 @@ def pcd2occmap(pcd, bound_min, bound_max, voxel_size, map_size):
     x_min, y_min, z_min = bound_min
     x_max, y_max, z_max = bound_max
     z_size = int((z_max - z_min) / voxel_size)
-    voxel_grid = o3d.geometry.VoxelGrid.create_from_point_cloud(pcd, voxel_size=voxel_size)
+    voxel_grid = o3d.geometry.VoxelGrid.create_from_point_cloud(pcd, voxel_size=voxel_size * 2)
     xx, yy, zz = np.meshgrid(np.linspace(x_min, x_max, map_size),
                              np.linspace(y_min, y_max, map_size),
                              np.linspace(z_min, z_max, z_size))
-    pts_cub = np.stack((xx, yy, zz), axis=-1).reshape(-1, 3) + voxel_size/2
+    pts_cub = np.stack((xx, yy, zz), axis=-1).reshape(-1, 3) + voxel_size / 2
     pts_occ = voxel_grid.check_if_included(o3d.utility.Vector3dVector(pts_cub))
     occ_map3d = np.asarray(pts_occ).reshape((map_size, map_size, z_size))
     occ_map2d = np.sum(occ_map3d, axis=2)
-    # plt.imshow(occ_map2d > 0)
+    # plt.imshow(occ_map2d > 0, cmap='gray', vmin=0, vmax=1)
     # plt.show()
     return occ_map2d
 
